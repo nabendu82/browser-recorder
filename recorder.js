@@ -63,6 +63,7 @@ async function begin() {
     const res = await chrome.runtime.sendMessage({ target: 'background', type: 'recorder-started', sessionId });
     if (!res?.ok) throw new Error(res?.error || 'The recorder could not start.');
     claimed = true;
+    await warmUpEncoder();
     if (display.getVideoTracks()[0].readyState === 'ended') throw new Error('Screen sharing ended. Choose a screen to try again.');
     recorder = startRecorder(out, finish);
     startTimer();
@@ -131,6 +132,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 window.addEventListener('beforeunload', (e) => {
   if (recorder) e.preventDefault(); // warn before losing an in-progress recording
 });
+
+// Start Chrome's video encoder while the user picks a screen.
+warmUpEncoder();
 
 $('choose').addEventListener('click', begin);
 $('stop').addEventListener('click', stop);

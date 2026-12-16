@@ -20,6 +20,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
 });
 
 async function start({ streamId, mic, sessionId }) {
+  const warm = warmUpEncoder();
   const tab = await navigator.mediaDevices.getUserMedia({
     audio: { mandatory: { chromeMediaSource: 'tab', chromeMediaSourceId: streamId } },
     video: {
@@ -47,6 +48,7 @@ async function start({ streamId, mic, sessionId }) {
   // Tab closed → finish the recording.
   tab.getVideoTracks()[0].addEventListener('ended', stop);
 
+  await warm;
   recorder = startRecorder(out, async (blob, filename) => {
     const url = URL.createObjectURL(blob);
     cleanup();
