@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Browser Recorder",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Record a browser tab, a window or your whole screen — with the sound.",
   "minimum_chrome_version": "116",
   "permissions": ["tabCapture", "offscreen", "downloads", "storage"],

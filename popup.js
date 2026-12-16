@@ -60,6 +60,7 @@ async function start() {
     if (mode === 'tab') {
       if (mic && !(await micReady())) return;
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      $('start').textContent = 'Starting…';
       const res = await send({ type: 'start-tab', mic, tabId: tab.id });
       if (res?.error) throw new Error(res.error);
     } else {
@@ -73,6 +74,7 @@ async function start() {
       ? 'This page can’t be recorded. Switch to a normal website tab.'
       : msg);
     $('start').disabled = false;
+    $('start').textContent = 'Start recording';
   }
 }
 
@@ -98,6 +100,9 @@ $('stop').addEventListener('click', async () => {
 chrome.storage.session.onChanged.addListener((changes) => {
   if (changes.rec) render(changes.rec.newValue || null);
 });
+
+// Start Chrome's video encoder while the user is still choosing options.
+warmUpEncoder();
 
 (async () => {
   const prefs = await chrome.storage.local.get(['mode', 'mic']);
